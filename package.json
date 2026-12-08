@@ -1,0 +1,14 @@
+{
+  "name": "ai-kitchen-assistant",
+  "version": "1.0.0",
+  "description": "个人 AI 厨房助手 — 告诉你冰箱里有什么，它告诉你今天吃什么",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
