@@ -1,0 +1,53 @@
+# Publish the GitHub Pages static demo (docs/ only).
+#
+#   • Runs automatically on every push to main; can also be started
+#     manually from the Actions tab (workflow_dispatch).
+#   • Uploads ONLY the docs/ directory as the Pages artifact — the
+#     Node app, server/, data/, personal database and everything
+#     else stay out of the published site.
+#   • Requires Settings → Pages → Source: "GitHub Actions".
+#
+# Live site: https://jiaxinchi05-commits.github.io/Kitchen-Helper/
+
+name: Deploy static demo to GitHub Pages
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one Pages deployment at a time; never cancel an in-progress deploy.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload docs/ as the Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

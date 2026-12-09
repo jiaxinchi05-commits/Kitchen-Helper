@@ -89,9 +89,23 @@ By default the database lives in `data/kitchen.db` (git-ignored). Set `KITCHEN_D
 
 ### Project status
 
-**Phase 0 (bilingual UI) — complete & tested.** All four pages (Tonight / Fridge / Recipes / My Taste), every modal, toast, and empty state verified in both languages with a headless-browser test (36/36 checks). The app is currently **local single-user** and has **not been deployed**; a public URL is the next milestone (see `TODO.md` — authentication, per-user data isolation, and an SSRF guard for URL import come first).
+**Phase 0 (bilingual UI) — complete & tested.** All four pages (Tonight / Fridge / Recipes / My Taste), every modal, toast, and empty state verified in both languages with a headless-browser test (36/36 checks). A **static GitHub Pages demo** of the app is published (see below); the local full-featured app (optional LLM, URL import, personal SQLite data) is unchanged.
 
 ---
+
+## 🌍 Live Demo (GitHub Pages, static)
+
+A static demo of this app runs on **GitHub Pages** — open it, no install, no server:
+
+- **URL:** `https://jiaxinchi05-commits.github.io/Kitchen-Helper/`
+- **How it works:** the site (in `docs/`) is the same frontend plus a small adapter, `docs/js/static-api.mjs`, which patches `window.fetch` and answers every `/api/*` call from **browser localStorage** using the identical rule engine the Node backend runs in offline mode (`server/ai/`, copied to `docs/js/engine/`). No request ever leaves your browser.
+- **Your data stays yours:** the demo starts with the 39 built-in recipes and 8 sample ingredients; anything you add or change is saved **only in this browser's localStorage** — not shared with other visitors, not synced across devices. Clearing your browser data resets the fridge.
+- **Offline AI only:** there is deliberately no LLM and no API key in client code. Recommendations, ingredient parsing, freshness, shopping lists, audit and My Taste all run on the built-in rule engine — exactly what the Node server does without `OPENAI_API_KEY`.
+- **URL import is disabled** (there is no server to fetch pages); **text import still works** (paste "菜名 / 食材：… / 步骤：…" as usual). Voice input works too (HTTPS is provided by GitHub Pages).
+
+**Published by GitHub Actions:** the workflow in `.github/workflows/deploy-pages.yml` uploads **only `docs/`** as the Pages artifact on every push to `main` (and can be triggered manually). In *Settings → Pages* the source must be **GitHub Actions** (not "Deploy from a branch"). The site uses relative asset paths, so it works at the subdirectory URL above.
+
+**Try it locally:** `python3 -m http.server 8080 -d docs` → http://localhost:8080 (any static file server works; the app uses relative paths, so it also works from a subdirectory).
 
 ## 📁 Project Structure
 
@@ -120,6 +134,14 @@ Project/
 │       └── i18n/
 │           ├── en.js         # English UI strings
 │           └── zh-CN.js      # Simplified Chinese UI strings
+├── docs/                     # GitHub Pages static demo (self-contained, no server)
+│   ├── index.html            # public/index.html + relative asset paths + demo scripts
+│   ├── css/style.css         # unmodified copy of public/
+│   └── js/
+│       ├── static-api.mjs    # NEW: fetch interceptor → localStorage "API"
+│       ├── demo-banner.mjs   # NEW: self-contained EN/zh-CN static-demo notice
+│       ├── engine/           # offline rule engine copied from server/ai/ (browser-safe)
+│       └── app.js / i18n.js / i18n/   # byte-identical copies of public/
 ├── .env.example              # Optional LLM config template (real .env is git-ignored)
 ├── data/                     # Runtime data (git-ignored): kitchen.db + backups
 ├── PROJECT.md · ARCHITECTURE.md · PROGRESS.md · TODO.md
